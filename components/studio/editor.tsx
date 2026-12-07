@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label as FieldLabel } from "@/components/ui/label";
 import { maxBackgroundBytes, servingsPattern, type Label, type ProjectContent } from "@/lib/label";
 import { exportLabel } from "@/lib/render-label";
+import { ConfirmationPopup } from "./confirmation-popup";
 import { EditorCard } from "./editor-card";
 import { IngredientGroups } from "./ingredient-groups";
 import { LabelPreview } from "./label-preview";
@@ -32,6 +33,7 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
   const previewId = `${editorId}-preview`;
   const requestId = useRef<string>(null);
   const form = useRef<HTMLFormElement>(null);
+  const projectsLink = useRef<HTMLAnchorElement>(null);
   const [content, setContent] = useState(initialContent);
   const [savedContent, setSavedContent] = useState(initialContent);
   const [project, setProject] = useState(stored);
@@ -39,6 +41,7 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
   const [saveIssue, setSaveIssue] = useState<SaveIssue>();
   const [uploadError, setUploadError] = useState("");
   const [exportMessage, setExportMessage] = useState("");
+  const [discardOpen, setDiscardOpen] = useState(false);
   const [saving, startSave] = useTransition();
   const [exporting, startExport] = useTransition();
   const isDirty = content !== savedContent || backgroundChange !== null;
@@ -122,15 +125,12 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
     <main>
       <div className="border-b bg-background">
         <div className="studio-width py-5 sm:py-6">
-          <Link href="/projects"
+          <Link href="/projects" ref={projectsLink}
             className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2.5 text-muted-foreground" })}
             onNavigate={(event) => {
               if (!isDirty) return;
-              if (window.confirm("Leave the editor and discard your unsaved changes?")) {
-                resetDraft();
-              } else {
-                event.preventDefault();
-              }
+              event.preventDefault();
+              setDiscardOpen(true);
             }}>
             <ArrowLeft /> All projects
           </Link>
@@ -247,6 +247,20 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
 
         <LabelPreview id={previewId} label={content.label} background={background} />
       </div>
+
+      <ConfirmationPopup
+        open={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        onConfirm={() => {
+          resetDraft();
+          router.push("/projects");
+        }}
+        title="Discard unsaved changes?"
+        description="Your edits will be lost if you return to All projects."
+        cancelLabel="Keep editing"
+        confirmLabel="Discard changes"
+        finalFocus={projectsLink}
+      />
     </main>
   );
 }
