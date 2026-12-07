@@ -40,7 +40,6 @@ export function StudioLoading({ editor = false }: { editor?: boolean }) {
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <div className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
               <Skeleton className="h-9 w-full min-w-0 sm:max-w-xs" />
-              <Skeleton className="h-9 w-20 shrink-0" />
             </div>
             <Skeleton className="ml-auto h-9 w-34 shrink-0" />
           </div>

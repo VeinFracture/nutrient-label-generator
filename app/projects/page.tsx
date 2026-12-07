@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Form from "next/form";
 import Link from "next/link";
-import { ArrowUpRight, FilePlus2, Layers3, LogOut, Plus, Search } from "lucide-react";
+import { ArrowUpRight, FilePlus2, Layers3, LogOut, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { StudioBar, StudioLoading } from "@/components/studio/chrome";
 import { listProjects } from "@/lib/projects";
 import { requireWorkspaceUser } from "@/lib/workspace";
 import { signOut } from "./actions";
+import { ProjectLibrary } from "./project-library";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -25,7 +24,7 @@ export default function ProjectsPage({
         <Suspense fallback={null}><Account /></Suspense>
       </StudioBar>
       <Suspense fallback={<StudioLoading />}>
-        <ProjectLibrary searchParams={searchParams} />
+        <WorkspaceProjects searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -43,35 +42,14 @@ async function Account() {
   );
 }
 
-async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const [projects, params] = await Promise.all([listProjects(), searchParams]);
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const search = query.toLowerCase();
   const matches = projects.filter(({ name, title }) => name.toLowerCase().includes(search) || title.toLowerCase().includes(search));
-  const projectCount = projects.length;
-  const searchLabel = `Search ${projectCount} ${projectCount === 1 ? "project" : "projects"}`;
 
   return (
-    <main className="studio-width pt-9 pb-16 sm:pt-12">
-      <h1 className="sr-only">All projects</h1>
-
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        {projectCount > 0 && (
-          <Form action="/projects" className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap" role="search">
-            <div className="relative w-full min-w-0 sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-              <Input key={query} aria-label={searchLabel} name="q" type="search" defaultValue={query}
-                placeholder={searchLabel} maxLength={100} className="h-9 bg-background pl-9 border-border" />
-            </div>
-            <Button type="submit" size="lg" variant="outline">Search</Button>
-            {query && <Link href="/projects" className={buttonVariants({ variant: "ghost", size: "lg" })}>Clear search</Link>}
-          </Form>
-        )}
-        <Link href="/projects/new" className={buttonVariants({ size: "lg", className: "ml-auto" })}>
-          <Plus /> New project
-        </Link>
-      </div>
-
+    <ProjectLibrary query={query} projectCount={projects.length}>
       {matches.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {matches.map((item) => (
@@ -115,6 +93,6 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
           </div>
         </div>
       )}
-    </main>
+    </ProjectLibrary>
   );
 }
