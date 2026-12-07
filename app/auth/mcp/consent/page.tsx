@@ -15,7 +15,7 @@ const invalidRequest = "/auth/error?error=invalid_mcp_request";
 
 export default function ConsentPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<MessageScreen title="Connect ChatGPT"><p role="status">Loading…</p></MessageScreen>}>
+    <Suspense fallback={<MessageScreen title="Connect ChatGPT" centered><p role="status">Loading…</p></MessageScreen>}>
       <Consent searchParams={searchParams} />
     </Suspense>
   );
@@ -60,7 +60,7 @@ async function Consent({ searchParams }: { searchParams: SearchParams }) {
   }
 
   return (
-    <MessageScreen title="Connect ChatGPT to Label Studio">
+    <MessageScreen title="Connect ChatGPT to Label Studio" centered>
       <p>Allow ChatGPT to read, create, and edit labels across the shared workspace. Changes will appear under your Label Studio account.</p>
       <dl className="mt-5 grid gap-1 border-y py-3">
         <dt className="font-medium text-foreground">Label Studio account</dt>
