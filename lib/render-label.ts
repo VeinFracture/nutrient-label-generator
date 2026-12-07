@@ -7,6 +7,18 @@ const lineWidth = edge - inset;
 const ingredientWidth = lineWidth - 210;
 const fontFamily = '"Inter Variable", Arial, sans-serif';
 
+type LabelBackground = Pick<HTMLImageElement, "naturalWidth" | "naturalHeight">;
+type LabelContext<Background extends LabelBackground> = Pick<CanvasRenderingContext2D,
+  "font" | "textAlign" | "fillStyle" | "fillText" | "measureText" | "fillRect" | "scale" | "textBaseline"
+> & {
+  drawImage(image: Background, x: number, y: number, width: number, height: number): void;
+};
+type LabelCanvas<Background extends LabelBackground> = {
+  width: number;
+  height: number;
+  getContext(type: "2d", options: { alpha: boolean }): LabelContext<Background> | null;
+};
+
 export async function loadLabelFonts() {
   await Promise.all([500, 650, 750, 900].map((weight) => document.fonts.load(`${weight} 24px "Inter Variable"`)));
 }
@@ -24,7 +36,7 @@ export async function loadLabelBackground(source: File | string | null) {
   }
 }
 
-function wrapText(context: CanvasRenderingContext2D, value: string, maxWidth: number) {
+function wrapText(context: Pick<CanvasRenderingContext2D, "measureText">, value: string, maxWidth: number) {
   const lines: string[] = [];
   let line = "";
 
@@ -50,10 +62,10 @@ function wrapText(context: CanvasRenderingContext2D, value: string, maxWidth: nu
   return lines;
 }
 
-export function drawLabel(
-  canvas: HTMLCanvasElement,
+export function drawLabel<Background extends LabelBackground = HTMLImageElement>(
+  canvas: LabelCanvas<NoInfer<Background>>,
   label: Label,
-  background: HTMLImageElement | null,
+  background: Background | null,
   { scale: requestedScale = 1, maxHeight = Infinity }: { scale?: number; maxHeight?: number } = {},
 ) {
   const drawingContext = canvas.getContext("2d", { alpha: false });
