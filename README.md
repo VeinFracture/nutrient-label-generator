@@ -23,7 +23,20 @@ bun run db:migrate
 bun run dev
 ```
 
-For production, provide the same environment variables at runtime, run `bun run db:migrate` against the deployment database, then run `bun run build` and `bun run start`. Keep PostgreSQL on durable storage and include it in backups. Apply changes to the email allowlist by updating the environment and restarting the app.
+For production outside Docker, provide the same environment variables at runtime, run `bun run db:migrate` against the deployment database, then run `bun run build` and `bun run start`. Keep PostgreSQL on durable storage and include it in backups. Apply changes to the email allowlist by updating the environment and restarting the app.
+
+## Deploy on Dokploy
+
+1. Create a Dokploy Application from this repository. Select **Dockerfile** as the build type, set **Dockerfile Path** to `Dockerfile` and **Docker Context Path** to `.`, and leave **Docker Build Stage** blank to use the final stage.
+2. Configure the variables from [Setup](#setup) in the application's **Environment** tab. Use the PostgreSQL address reachable from the application and set `BETTER_AUTH_URL` to the public HTTPS origin. Register the corresponding y4account redirect URI.
+3. Before the first deploy and whenever migrations change, run `bun run db:migrate` from a machine that can reach the deployment database. For PostgreSQL on Dokploy's default Docker network, run the migration target once from the repository root on the Dokploy host. The environment file in this command supplies `DATABASE_URL` to the migration container.
+
+   ```sh
+   docker build --target migrate -t label-studio-migrate .
+   docker run --rm --network dokploy-network --env-file /path/to/production.env label-studio-migrate
+   ```
+
+4. Add the public domain with HTTPS enabled, set its **Container Port** to `3000`, and deploy.
 
 ## Editing labels
 
