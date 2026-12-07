@@ -55,7 +55,7 @@ export function LabelPreview({ id, label, background }: { id: string; label: Lab
         <h2 id={`${id}-title`} className="text-sm font-semibold">Label preview</h2>
       </div>
       {showError && <p role="status" className="shrink-0 px-5 py-3 text-sm text-destructive">The proof couldn’t render. Check the background image and try again.</p>}
-      <div className="proof-surface min-h-0 max-h-[72dvh] overflow-auto p-4 sm:p-8 xl:max-h-none">
+      <div className="proof-surface min-h-0 p-4 sm:p-8 xl:overflow-auto">
         <canvas
           ref={canvas}
           aria-hidden="true"
@@ -65,19 +65,15 @@ export function LabelPreview({ id, label, background }: { id: string; label: Lab
           height={240}
         />
       </div>
-      <dl className="grid shrink-0 grid-cols-2 divide-x border-t tabular-nums">
-        <div className="px-5 py-4">
-          <dt className="text-xs leading-5 text-muted-foreground">Active ingredients per serving</dt>
-          <dd className="mt-1 text-lg leading-6 font-semibold">{formatMass(perServing)}</dd>
-        </div>
-        <div className="px-5 py-4">
-          <dt className="text-xs leading-5 text-muted-foreground">Active ingredients per container</dt>
-          <dd className="mt-1 text-lg leading-6 font-semibold">{formatMass(perContainer)}</dd>
-        </div>
-      </dl>
-      <p className="shrink-0 border-t px-5 py-2.5 text-xs text-muted-foreground">Totals include ingredients entered in mg.</p>
       <div className="sr-only">
         <p>{proof.title}, {servings} servings per container.</p>
+        <dl>
+          <dt>Active ingredients per serving</dt>
+          <dd>{formatMass(perServing)}</dd>
+          <dt>Active ingredients per container</dt>
+          <dd>{formatMass(perContainer)}</dd>
+        </dl>
+        <p>Totals include ingredients entered in mg.</p>
         {proof.categories.map(({ id, name, ingredients }) => (
           <div key={id}>
             {name && <h3>{name}</h3>}
