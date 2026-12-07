@@ -1,0 +1,9 @@
+export const mcpPath = "/api/mcp";
+export const mcpResourceMetadataPath = "/.well-known/oauth-protected-resource";
+export const mcpOAuthIssuerPath = "/api/auth";
+export const mcpOAuthLoginPath = "/auth/mcp/login";
+export const mcpOAuthConsentPath = "/auth/mcp/consent";
+export const mcpScope = "labels:manage";
+export const mcpOAuthScopes = [mcpScope, "offline_access"] as const;
+export const chatGptClientId = "https://chatgpt.com/oauth/client.json";
+export const chatGptRedirectUri = "https://chatgpt.com/connector_platform_oauth_redirect";

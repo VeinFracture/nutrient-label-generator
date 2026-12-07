@@ -43,3 +43,11 @@ docker run --rm --network dokploy-network --env-file /path/to/production.env lab
 Create a project from **All projects** or open an existing one. Add ingredients directly or group them under named categories. Enter each amount per serving, then set the serving count, colors, and optional background image. The editor uses the sum of the **mg** entries for the active ingredient mass per serving and multiplies that sum by the serving count for the container total. Other units appear on the label as entered.
 
 **Save changes** makes the label available to the workspace. The editor keeps your draft if someone else saves a newer version while you are working. **Export PNG** downloads the current proof, including unsaved edits. Standard exports are 1,440 pixels wide and grow vertically with the label. Very tall labels scale down to stay within browser canvas limits.
+
+## Connect ChatGPT
+
+1. Deploy Label Studio at a public HTTPS origin and apply the database migrations. Use that origin for `BETTER_AUTH_URL`.
+2. In Label Studio, open **MCP setup** and copy the server URL. In [ChatGPT Plugins](https://chatgpt.com/plugins), choose **Add custom MCP server** and paste the URL.
+3. Choose **OAuth** with **Client ID Metadata Document (CIMD)** and create the plugin. When prompted to connect, sign in with your allowlisted y4account and approve access.
+
+Your ChatGPT account can use a different email address. Label Studio uses your y4account to check workspace access and attribute edits. The connection permits reading, creating, and editing labels across the shared workspace. The **Access token** controls on the MCP setup page are for clients using a manually generated bearer token, such as Codex CLI.

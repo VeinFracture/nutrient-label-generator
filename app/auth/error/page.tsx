@@ -24,6 +24,17 @@ async function AuthError({ searchParams }: { searchParams: Promise<{ error?: str
     "permission_denied", "email_not_verified", "email_not_found", "access_denied",
   ].includes(error);
 
+  if (error === "invalid_mcp_request") {
+    return (
+      <MessageScreen title="Couldn’t connect ChatGPT">
+        <p>Start the connection again from ChatGPT to get a new sign-in request.</p>
+        <a href="https://chatgpt.com/plugins" className={buttonVariants({ size: "lg", className: "mt-6" })}>
+          Open ChatGPT Plugins
+        </a>
+      </MessageScreen>
+    );
+  }
+
   return (
     <MessageScreen title={denied ? "Permission denied" : "Sign-in failed"}>
       <p className="flex items-start gap-2.5">
