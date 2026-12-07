@@ -51,14 +51,9 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
 
   return (
     <main className="studio-width pt-9 pb-16 sm:pt-12">
-      <div className="border-b pb-6">
-        <h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">All projects</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {projects.length} {projects.length === 1 ? "project" : "projects"} in the shared workspace
-        </p>
-      </div>
+      <h1 className="sr-only">All projects</h1>
 
-      <div className="my-5 flex flex-wrap items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         {projects.length > 0 && (
           <Form action="/projects" className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap" role="search">
             <div className="relative w-full min-w-0 sm:max-w-xs">
