@@ -1,4 +1,4 @@
-import { categoryInk, formatIngredientAmount, formatMass, formatNumber, getLabelTotals, getPrintableCategories, type Label } from "./label";
+import { amountPattern, categoryInk, formatMass, formatNumber, getLabelTotals, type Label } from "./label";
 
 const width = 720;
 const inset = 24;
@@ -54,7 +54,7 @@ export function drawLabel(
   canvas: HTMLCanvasElement,
   label: Label,
   background: HTMLImageElement | null,
-  requestedScale = 1,
+  { scale: requestedScale = 1, maxHeight = Infinity }: { scale?: number; maxHeight?: number } = {},
 ) {
   const drawingContext = canvas.getContext("2d", { alpha: false });
   if (!drawingContext) throw new Error("Canvas is unavailable.");
@@ -117,7 +117,10 @@ export function drawLabel(
   rule(y + 1, 4);
   y += 14;
 
-  const categories = getPrintableCategories(label);
+  const categories = label.categories.map((category) => ({
+    ...category,
+    ingredients: category.ingredients.filter((ingredient) => ingredient.name.trim()),
+  })).filter((category) => category.ingredients.length);
 
   if (categories.length) {
     text("Ingredient", inset, y, 15, 750);
@@ -143,7 +146,8 @@ export function drawLabel(
 
     for (const item of category.ingredients) {
       y += 8;
-      text(formatIngredientAmount(item), edge, y, 23, 900, { align: "right" });
+      const amount = amountPattern.test(item.amount) ? `${formatNumber(Number(item.amount))} ${item.unit}` : "—";
+      text(amount, edge, y, 23, 900, { align: "right" });
       y += textBlock(item.name.toUpperCase(), inset, y + 1, {
         size: 21, weight: 750, maxWidth: ingredientWidth, lineHeight: 25,
       });
@@ -158,13 +162,14 @@ export function drawLabel(
   }
 
   const height = y + inset - 7;
-  const scale = Math.min(requestedScale, 16_384 / height, Math.sqrt(32_000_000 / (width * height)));
+  const visibleHeight = Math.min(height, maxHeight);
+  const scale = Math.min(requestedScale, 16_384 / visibleHeight, Math.sqrt(32_000_000 / (width * visibleHeight)));
   canvas.width = Math.floor(width * scale);
-  canvas.height = Math.floor(height * scale);
+  canvas.height = Math.floor(visibleHeight * scale);
   context.scale(scale, scale);
   context.textBaseline = "top";
   context.fillStyle = label.backgroundColor;
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, width, visibleHeight);
 
   if (background) {
     const cover = Math.max(width / background.naturalWidth, height / background.naturalHeight);
@@ -178,7 +183,7 @@ export function drawLabel(
 export async function exportLabel(label: Label, name: string, source: File | string | null) {
   const [background] = await Promise.all([loadLabelBackground(source), loadLabelFonts()]);
   const canvas = document.createElement("canvas");
-  drawLabel(canvas, label, background, 2);
+  drawLabel(canvas, label, background, { scale: 2 });
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!png) throw new Error("PNG encoding failed.");
 

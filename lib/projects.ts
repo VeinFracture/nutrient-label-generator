@@ -19,6 +19,8 @@ async function readProjects() {
     id: project.id,
     name: project.name,
     label: project.label,
+    revision: project.revision,
+    hasBackgroundImage: sql<boolean>`${project.backgroundImage} is not null`,
     updatedAt: project.updatedAt,
     updatedBy: user.name,
   }).from(project)

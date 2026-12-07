@@ -2,6 +2,9 @@ import "server-only";
 import sharp from "sharp";
 import { maxBackgroundBytes } from "@/lib/label";
 
+export const backgroundImageType = "image/webp";
+export const backgroundImageDataPrefix = `data:${backgroundImageType};base64,`;
+
 export async function prepareBackground(file: File) {
   if (!file.size || file.size > maxBackgroundBytes) {
     return { error: "Choose an image up to 4 MB." } as const;
@@ -18,7 +21,7 @@ export async function prepareBackground(file: File) {
       .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 92 })
       .toBuffer();
-    return { image: `data:image/webp;base64,${bytes.toString("base64")}` } as const;
+    return { image: `${backgroundImageDataPrefix}${bytes.toString("base64")}` } as const;
   } catch {
     return { error: "This image could not be read. Try a smaller PNG, JPEG, or WebP." } as const;
   }

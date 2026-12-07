@@ -55,11 +55,14 @@ async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?:
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {matches.map((item) => (
             <li key={item.id}>
-              <Link href={`/projects/${item.id}`} aria-labelledby={`project-${item.id}`} className="group block border bg-card outline-offset-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
-                <LabelThumbnail label={item.label} />
+              <Link href={`/projects/${item.id}`} className="group block border bg-card outline-offset-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+                <LabelThumbnail
+                  label={item.label}
+                  background={item.hasBackgroundImage ? `/projects/${item.id}/background?v=${item.revision}` : null}
+                />
                 <div className="flex items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <h2 id={`project-${item.id}`} className="truncate leading-5 font-semibold group-hover:text-primary">{item.name}</h2>
+                    <h2 className="truncate leading-5 font-semibold group-hover:text-primary">{item.name}</h2>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
                       Edited {dateFormat.format(item.updatedAt)}{item.updatedBy ? ` by ${item.updatedBy}` : ""}
                     </p>
