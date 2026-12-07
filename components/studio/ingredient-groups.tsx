@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import {
   type Category,
   type Ingredient,
 } from "@/lib/label";
+import { ConfirmationPopup } from "./confirmation-popup";
 
 function move<T>(items: T[], index: number, offset: number) {
   const updated = [...items];
@@ -45,7 +47,12 @@ export function IngredientGroups({ editorId, categories, onChange }: {
   categories: Category[];
   onChange: (value: Category[]) => void;
 }) {
+  const [categoryToRemove, setCategoryToRemove] = useState<string | null>(null);
+  const removeTrigger = useRef<HTMLElement>(null);
+  const addCategoryButton = useRef<HTMLButtonElement>(null);
   const atIngredientLimit = categories.reduce((count, category) => count + category.ingredients.length, 0) >= maxIngredients;
+  const pendingCategory = categories.find(({ id }) => id === categoryToRemove);
+  const pendingIngredientCount = pendingCategory?.ingredients.length ?? 0;
 
   function updateCategory(id: string, fields: Partial<Category>) {
     onChange(categories.map((category) => category.id === id ? { ...category, ...fields } : category));
@@ -87,9 +94,8 @@ export function IngredientGroups({ editorId, categories, onChange }: {
     focusField(`ingredient-${ingredient.id}`);
   }
 
-  function removeCategory(category: Category) {
-    if (category.ingredients.length && !window.confirm("Remove this category and all of its ingredients?")) return;
-    onChange(categories.filter(({ id }) => id !== category.id));
+  function removeCategory(categoryId: string) {
+    onChange(categories.filter(({ id }) => id !== categoryId));
   }
 
   return (
@@ -99,7 +105,7 @@ export function IngredientGroups({ editorId, categories, onChange }: {
           <h2 id={`${editorId}-ingredients`} className="font-semibold">Ingredients</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">Enter amounts per serving. Use categories to group ingredients by purpose.</p>
         </div>
-        <Button type="button" variant="outline" onClick={addCategory} disabled={categories.length >= maxCategories}>
+        <Button ref={addCategoryButton} type="button" variant="outline" onClick={addCategory} disabled={categories.length >= maxCategories}>
           <Plus /> Add category
         </Button>
       </div>
@@ -121,7 +127,14 @@ export function IngredientGroups({ editorId, categories, onChange }: {
                 <OrderButtons name={groupName} index={groupIndex} length={categories.length}
                   onMove={(offset) => onChange(move(categories, groupIndex, offset))} />
                 <Button type="button" size="icon" variant="ghost" className="hover:text-destructive"
-                  title={`Remove ${groupName}`} aria-label={`Remove ${groupName}`} onClick={() => removeCategory(category)}>
+                  title={`Remove ${groupName}`} aria-label={`Remove ${groupName}`} onClick={(event) => {
+                    if (!category.ingredients.length) {
+                      removeCategory(category.id);
+                      return;
+                    }
+                    removeTrigger.current = event.currentTarget;
+                    setCategoryToRemove(category.id);
+                  }}>
                   <Trash2 />
                 </Button>
               </div>
@@ -184,6 +197,15 @@ export function IngredientGroups({ editorId, categories, onChange }: {
           Each label supports up to {maxIngredients} ingredients and {maxCategories} categories.
         </p>
       )}
+      <ConfirmationPopup
+        open={!!pendingCategory}
+        onClose={() => setCategoryToRemove(null)}
+        onConfirm={() => { if (pendingCategory) removeCategory(pendingCategory.id); }}
+        title="Remove category?"
+        description={`This will remove “${pendingCategory?.name.trim() || "Uncategorized"}” and its ${pendingIngredientCount} ${pendingIngredientCount === 1 ? "ingredient" : "ingredients"} from the label.`}
+        confirmLabel="Remove category"
+        finalFocus={() => removeTrigger.current?.isConnected ? removeTrigger.current : addCategoryButton.current}
+      />
     </section>
   );
 }
