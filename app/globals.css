@@ -149,6 +149,10 @@
   }
 }
 
+@utility project-grid {
+  @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+}
+
 @utility proof-surface {
   background-color: var(--muted);
   background-image: radial-gradient(var(--ring) 0.6px, transparent 0.6px);

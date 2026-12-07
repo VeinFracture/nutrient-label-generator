@@ -52,7 +52,7 @@ async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?:
   return (
     <ProjectLibrary query={query} projectCount={projects.length}>
       {matches.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="project-grid">
           {matches.map((item) => (
             <li key={item.id}>
               <Link href={`/projects/${item.id}`} className="group block border bg-card outline-offset-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">

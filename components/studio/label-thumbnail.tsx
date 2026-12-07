@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Label } from "@/lib/label";
 import { drawLabel, loadLabelBackground, loadLabelFonts } from "@/lib/render-label";
 
-const thumbnailMaxHeight = 373; // 112px of space at the 216px thumbnail width.
+const thumbnailMaxHeight = 1080; // Enough to fill the preview on narrow cards.
 
 export function LabelThumbnail({ label, background }: { label: Label; background: string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,15 +43,15 @@ export function LabelThumbnail({ label, background }: { label: Label; background
   }, [label, background]);
 
   return (
-    <div className="proof-surface relative flex h-36 items-center justify-center overflow-hidden border-b p-4" aria-hidden="true">
+    <div className="proof-surface relative h-72 overflow-hidden border-b" aria-hidden="true">
       <canvas
         ref={canvas}
-        className="block h-auto w-full max-w-54 shadow-sm"
+        className="block h-auto w-full"
         style={{ visibility: status === "ready" ? "visible" : "hidden" }}
         width={720}
         height={240}
       />
-      {status === "unavailable" && <p className="absolute text-xs text-muted-foreground">Preview unavailable</p>}
+      {status === "unavailable" && <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Preview unavailable</p>}
     </div>
   );
 }
