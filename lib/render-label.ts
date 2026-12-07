@@ -1,8 +1,8 @@
 import { amountPattern, categoryInk, formatMass, formatNumber, getLabelTotals, type Label } from "./label";
 
-const width = 720;
+export const labelCanvasWidth = 720;
 const inset = 24;
-const edge = width - inset;
+const edge = labelCanvasWidth - inset;
 const lineWidth = edge - inset;
 const ingredientWidth = lineWidth - 210;
 const fontFamily = '"Inter Variable", Arial, sans-serif';
@@ -163,19 +163,19 @@ export function drawLabel(
 
   const height = y + inset - 7;
   const visibleHeight = Math.min(height, maxHeight);
-  const scale = Math.min(requestedScale, 16_384 / visibleHeight, Math.sqrt(32_000_000 / (width * visibleHeight)));
-  canvas.width = Math.floor(width * scale);
+  const scale = Math.min(requestedScale, 16_384 / visibleHeight, Math.sqrt(32_000_000 / (labelCanvasWidth * visibleHeight)));
+  canvas.width = Math.floor(labelCanvasWidth * scale);
   canvas.height = Math.floor(visibleHeight * scale);
   context.scale(scale, scale);
   context.textBaseline = "top";
   context.fillStyle = label.backgroundColor;
-  context.fillRect(0, 0, width, visibleHeight);
+  context.fillRect(0, 0, labelCanvasWidth, visibleHeight);
 
   if (background) {
-    const cover = Math.max(width / background.naturalWidth, height / background.naturalHeight);
+    const cover = Math.max(labelCanvasWidth / background.naturalWidth, height / background.naturalHeight);
     const imageWidth = background.naturalWidth * cover;
     const imageHeight = background.naturalHeight * cover;
-    context.drawImage(background, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
+    context.drawImage(background, (labelCanvasWidth - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
   }
   for (const paint of draw) paint();
 }

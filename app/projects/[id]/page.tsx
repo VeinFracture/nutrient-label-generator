@@ -10,12 +10,12 @@ export const metadata: Metadata = { title: "Edit label" };
 
 export default function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <>
+    <div className="xl:[--studio-max-width:100%]">
       <StudioBar />
       <Suspense fallback={<StudioLoading editor />}>
         <ProjectEditor params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }
 

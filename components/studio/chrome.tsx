@@ -30,7 +30,7 @@ export function StudioLoading({ editor = false }: { editor?: boolean }) {
         <div aria-hidden="true">
           <Skeleton className="mb-4 h-6 w-29" />
           <Skeleton className="mb-7 h-10 w-65 max-w-full" />
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="editor-grid">
             <Skeleton className="h-72" />
             <Skeleton className="h-93" />
           </div>
