@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plug, Plus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -80,9 +80,14 @@ export function ProjectLibrary({ query, projectCount, children }: { query: strin
             )}
           </Form>
         )}
-        <Link href="/projects/new" className={buttonVariants({ size: "lg", className: "ml-auto" })}>
-          <Plus /> New project
-        </Link>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <Link href="/projects/mcp" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Plug /> MCP setup
+          </Link>
+          <Link href="/projects/new" className={buttonVariants({ size: "lg" })}>
+            <Plus /> New project
+          </Link>
+        </div>
       </div>
 
       {children}

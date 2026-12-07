@@ -41,7 +41,10 @@ export function StudioLoading({ editor = false }: { editor?: boolean }) {
             <div className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
               <Skeleton className="h-9 w-full min-w-0 sm:max-w-xs" />
             </div>
-            <Skeleton className="ml-auto h-9 w-34 shrink-0" />
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+              <Skeleton className="h-9 w-33 shrink-0" />
+              <Skeleton className="h-9 w-34 shrink-0" />
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map((item) => <Skeleton key={item} className="h-53" />)}

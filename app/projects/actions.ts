@@ -1,16 +1,13 @@
 "use server";
 
-import { and, eq, isNull, sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { prepareBackground } from "@/lib/background-image";
-import { getDb } from "@/lib/db";
-import { project } from "@/lib/db/schema";
 import { projectIdPattern } from "@/lib/label";
 import { projectContentSchema } from "@/lib/label-validation";
-import { projectListTag, projectTag } from "@/lib/projects";
+import { projectListTag, projectTag, writeProject } from "@/lib/projects";
 import { getWorkspaceSession } from "@/lib/workspace";
 
 export async function signOut() {
@@ -50,49 +47,15 @@ export async function saveProject(id: string, revision: number | null, form: For
     image = result.image;
   }
 
-  const { name, label } = parsed.data;
-  const db = getDb();
-  const values = {
-    name,
-    label,
-    ...(image !== undefined && { backgroundImage: image }),
-    updatedBy: session.user.id,
-  };
-  let saved: { revision: number } | undefined;
-
+  let savedRevision: number | undefined;
   try {
-    if (revision === null) {
-      [saved] = await db.insert(project).values({
-        ...values,
-        id,
-        createdBy: session.user.id,
-      }).onConflictDoNothing().returning({ revision: project.revision });
-
-      // The first save can be retried if the response was lost after the insert.
-      if (!saved) {
-        [saved] = await db.select({ revision: project.revision }).from(project).where(and(
-          eq(project.id, id),
-          eq(project.revision, 1),
-          eq(project.createdBy, session.user.id),
-          eq(project.name, name),
-          eq(project.label, label),
-          image ? eq(project.backgroundImage, image) : isNull(project.backgroundImage),
-        ));
-      }
-    } else {
-      [saved] = await db.update(project).set({
-        ...values,
-        revision: sql`${project.revision} + 1`,
-        updatedAt: sql`now()`,
-      }).where(and(eq(project.id, id), eq(project.revision, revision)))
-        .returning({ revision: project.revision });
-    }
+    savedRevision = await writeProject(id, revision, parsed.data, image, session.user.id);
   } catch {
     return { status: "error", message: "The database could not save this project. Try again." } as const;
   }
 
-  if (!saved) return { status: "conflict", id } as const;
+  if (savedRevision === undefined) return { status: "conflict", id } as const;
   updateTag(projectListTag);
   updateTag(projectTag(id));
-  return { status: "saved", id, revision: saved.revision, content: parsed.data, image } as const;
+  return { status: "saved", id, revision: savedRevision, content: parsed.data, image } as const;
 }
