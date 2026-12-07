@@ -4,6 +4,7 @@ import {
   amountPattern,
   ingredientUnits,
   maxCategories,
+  maxIngredientGroups,
   maxIngredients,
   servingsPattern,
 } from "./label";
@@ -30,9 +31,12 @@ export const projectContentSchema = z.object({
       id: z.uuidv4(),
       name: z.string().trim().max(80),
       ingredients: z.array(ingredient).max(maxIngredients),
-    })).max(maxCategories).superRefine((categories, context) => {
+    })).max(maxIngredientGroups).superRefine((categories, context) => {
       const categoryIds = new Set(categories.map(({ id }) => id));
       const ingredients = categories.flatMap((category) => category.ingredients);
+      if (categories.filter(({ name }) => name).length > maxCategories) {
+        context.addIssue({ code: "custom", message: `Use up to ${maxCategories} named categories.` });
+      }
       if (ingredients.length > maxIngredients) {
         context.addIssue({ code: "custom", message: `Use up to ${maxIngredients} ingredients.` });
       }
