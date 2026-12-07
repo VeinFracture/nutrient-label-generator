@@ -198,7 +198,8 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
               </div>
             </EditorCard>
 
-            <IngredientGroups editorId={editorId} categories={content.label.categories} onChange={(categories) => changeLabel({ categories })} />
+            <IngredientGroups editorId={editorId} categories={content.label.categories} dragDisabled={saving}
+              onChange={(categories) => changeLabel({ categories })} />
 
             <EditorCard title="Appearance">
               <div className="grid grid-cols-3 gap-3 px-5">

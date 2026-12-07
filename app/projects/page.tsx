@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Form from "next/form";
 import Link from "next/link";
-import { ArrowUpRight, FilePlus2, Layers3, LogOut, Plug, Plus, Search } from "lucide-react";
+import { ArrowUpRight, FilePlus2, Layers3, LogOut, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { StudioBar, StudioLoading } from "@/components/studio/chrome";
 import { listProjects } from "@/lib/projects";
 import { requireWorkspaceUser } from "@/lib/workspace";
 import { signOut } from "./actions";
+import { ProjectLibrary } from "./project-library";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -25,7 +24,7 @@ export default function ProjectsPage({
         <Suspense fallback={null}><Account /></Suspense>
       </StudioBar>
       <Suspense fallback={<StudioLoading />}>
-        <ProjectLibrary searchParams={searchParams} />
+        <WorkspaceProjects searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -43,43 +42,14 @@ async function Account() {
   );
 }
 
-async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const [projects, params] = await Promise.all([listProjects(), searchParams]);
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const search = query.toLowerCase();
   const matches = projects.filter(({ name, title }) => name.toLowerCase().includes(search) || title.toLowerCase().includes(search));
 
   return (
-    <main className="studio-width pt-9 pb-16 sm:pt-12">
-      <div className="flex flex-wrap items-end justify-between gap-5 border-b pb-6">
-        <div>
-          <h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">All projects</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {projects.length} {projects.length === 1 ? "project" : "projects"} in the shared workspace
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/projects/mcp" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            <Plug /> MCP setup
-          </Link>
-          <Link href="/projects/new" className={buttonVariants({ size: "lg" })}>
-            <Plus /> New project
-          </Link>
-        </div>
-      </div>
-
-      {projects.length > 0 && (
-        <Form action="/projects" className="my-5 flex flex-wrap items-center gap-2" role="search">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-            <Input key={query} aria-label="Search projects" name="q" type="search" defaultValue={query}
-              placeholder="Search projects" maxLength={100} className="h-9 bg-background pl-9 border-border" />
-          </div>
-          <Button type="submit" size="lg" variant="outline">Search</Button>
-          {query && <Link href="/projects" className={buttonVariants({ variant: "ghost", size: "lg" })}>Clear search</Link>}
-        </Form>
-      )}
-
+    <ProjectLibrary query={query} projectCount={projects.length}>
       {matches.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {matches.map((item) => (
@@ -108,7 +78,7 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
           ))}
         </ul>
       ) : (
-        <div className="mt-5 grid min-h-70 place-items-center border border-dashed bg-muted/40 p-8 text-center">
+        <div className="grid min-h-70 place-items-center border border-dashed bg-muted/40 p-8 text-center">
           <div>
             {query ? <Search className="mx-auto mb-4 size-6 text-primary" /> : <Layers3 className="mx-auto mb-4 size-6 text-primary" />}
             <h2 className="text-lg font-semibold">{query ? "No matching projects" : "No labels yet"}</h2>
@@ -123,6 +93,6 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
           </div>
         </div>
       )}
-    </main>
+    </ProjectLibrary>
   );
 }
