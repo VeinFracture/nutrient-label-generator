@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Copy, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { manageMcpToken } from "./actions";
+import { useCopyText } from "./use-copy-text";
 
 export function TokenControls({ active }: { active: boolean }) {
   const [state, action, pending] = useActionState(manageMcpToken, { active });
@@ -43,16 +44,7 @@ export function TokenControls({ active }: { active: boolean }) {
 }
 
 function NewToken({ token }: { token: string }) {
-  const [copyStatus, setCopyStatus] = useState("");
-
-  async function copyToken() {
-    try {
-      await navigator.clipboard.writeText(token);
-      setCopyStatus("Token copied.");
-    } catch {
-      setCopyStatus("Select the token and copy it manually.");
-    }
-  }
+  const { copy, copyStatus } = useCopyText(token, "Token");
 
   return (
     <div className="mt-4 border border-primary/30 bg-muted/40 p-3">
@@ -60,7 +52,7 @@ function NewToken({ token }: { token: string }) {
       <p className="mt-1 text-sm text-muted-foreground">Copy and store it now. The studio shows it only when generated.</p>
       <div className="mt-2 flex items-center gap-2">
         <Input id="mcp-new-token" value={token} readOnly spellCheck={false} className="h-9 border-border bg-background font-mono" />
-        <Button type="button" onClick={copyToken} size="lg" variant="outline"><Copy /> Copy</Button>
+        <Button type="button" onClick={copy} size="lg" variant="outline"><Copy /> Copy</Button>
       </div>
       <p role="status" className={copyStatus ? "mt-2 text-sm text-muted-foreground" : "sr-only"}>{copyStatus}</p>
     </div>

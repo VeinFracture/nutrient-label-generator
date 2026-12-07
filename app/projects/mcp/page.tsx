@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { workspaceUrl } from "@/lib/auth";
 import { hasMcpToken } from "@/lib/mcp-tokens";
 import { requireWorkspaceUser } from "@/lib/workspace";
+import { AgentPrompt } from "./agent-prompt";
 import { TokenControls } from "./token-controls";
 
 export const metadata: Metadata = { title: "MCP setup" };
@@ -69,6 +70,8 @@ async function McpSetup() {
           <pre className="mt-2 border bg-muted/40 p-3 text-xs leading-5 whitespace-pre-wrap wrap-anywhere"><code>{`codex mcp add label-studio --url ${endpoint} --bearer-token-env-var LABEL_STUDIO_MCP_TOKEN`}</code></pre>
         </section>
       </div>
+
+      <AgentPrompt endpoint={endpoint} />
     </main>
   );
 }
