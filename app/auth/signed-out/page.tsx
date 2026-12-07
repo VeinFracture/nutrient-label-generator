@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Signed out" };
 
 export default function SignedOutPage() {
   return (
-    <MessageScreen title="Signed out">
+    <MessageScreen title="Signed out" centered>
       <p>Your Label Studio session has ended.</p>
       <form method="get" action="/" className="mt-6">
         <input type="hidden" name="switch" value="1" />
