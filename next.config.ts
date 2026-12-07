@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: process.env.NEXT_BUILD_STANDALONE === "1" ? "standalone" : undefined,
   experimental: {
     agentFeedback: true,
     serverActions: { bodySizeLimit: "5mb" },
