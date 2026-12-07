@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Label Studio
 
-## Getting Started
+Label Studio is an internal workspace for creating and exporting active ingredient labels. Every authorized account can open and edit every project.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Install Bun 1.4.4 and provision a PostgreSQL database for the app. Copy [`.env.example`](.env.example) to `.env.local`.
+2. Register a confidential OIDC client in y4account. Enable the authorization code flow with PKCE and the `openid`, `profile`, and `email` scopes. Use `client_secret_basic` for token authentication. Register `<BETTER_AUTH_URL>/api/auth/callback/y4` as the exact redirect URI.
+3. Configure the environment variables below and run the migrations.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL. Use TLS for a remote database. |
+| `BETTER_AUTH_URL` | The app origin, such as `http://localhost:3000` for local development. Use the public HTTPS origin in production. |
+| `BETTER_AUTH_SECRET` | A persistent random secret. Generate one with `openssl rand -base64 32`. |
+| `Y4_OIDC_CLIENT_ID` | The registered y4account client ID. |
+| `Y4_OIDC_CLIENT_SECRET` | The registered y4account client secret. |
+| `ALLOWED_EMAILS` | A comma-separated list of exact email addresses. Matching is case-insensitive, and accounts must have verified email addresses. An empty list denies access. |
+
+```sh
+bun install --frozen-lockfile
+bun run db:migrate
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For production, provide the same environment variables at runtime, run `bun run db:migrate` against the deployment database, then run `bun run build` and `bun run start`. Keep PostgreSQL on durable storage and include it in backups. Apply changes to the email allowlist by updating the environment and restarting the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Editing labels
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a project from **All projects** or open an existing one. Add ingredients directly or group them under named categories. Enter each amount per serving, then set the serving count, colors, and optional background image. The editor uses the sum of the **mg** entries for the active ingredient mass per serving and multiplies that sum by the serving count for the container total. Other units appear on the label as entered.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Save changes** makes the label available to the workspace. The editor keeps your draft if someone else saves a newer version while you are working. **Export PNG** downloads the current proof, including unsaved edits. Standard exports are 1,440 pixels wide and grow vertically with the label. Very tall labels scale down to stay within browser canvas limits.
