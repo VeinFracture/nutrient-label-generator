@@ -51,3 +51,5 @@ Create a project from **All projects** or open an existing one. Add ingredients 
 3. Choose **OAuth** with **Client ID Metadata Document (CIMD)** and create the plugin. When prompted to connect, sign in with your allowlisted y4account and approve access.
 
 Your ChatGPT account can use a different email address. Label Studio uses your y4account to check workspace access and attribute edits. The connection permits reading, creating, and editing labels across the shared workspace. The **Access token** controls on the MCP setup page are for clients using a manually generated bearer token, such as Codex CLI.
+
+Ask the connected assistant to show a saved label as an image. The `export_label_png` tool takes the project `id` and returns the PNG as MCP image content.

@@ -108,6 +108,24 @@ export function createLabelMcpServer(userId: string) {
     }
   });
 
+  server.registerTool("export_label_png", {
+    title: "Export label as PNG",
+    description: "Render the saved label, including its ingredients, styling, and background, as a PNG image to show in chat. Use the project ID from list_labels, get_label, or create_label.",
+    inputSchema: z.strictObject({ id: labelId }),
+    annotations: readOnly,
+  }, async ({ id }) => {
+    try {
+      const project = await loadProject(id);
+      if (!project) return error("No label was found with that project ID.");
+
+      const { renderLabelPng } = await import("@/lib/render-label-png");
+      const png = await renderLabelPng(project.label, project.backgroundImage);
+      return { content: [{ type: "image", mimeType: "image/png", data: png.toString("base64") }] };
+    } catch {
+      return error("Could not export this label as a PNG. Try again.");
+    }
+  });
+
   server.registerTool("create_label", {
     title: "Create a label",
     description: "Create and save a label project. Omitted label fields use the studio defaults.",
