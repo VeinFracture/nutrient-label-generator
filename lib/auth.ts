@@ -1,11 +1,17 @@
 import "server-only";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { genericOAuth } from "better-auth/plugins";
+import { genericOAuth, jwt } from "better-auth/plugins";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { projectIdPattern } from "@/lib/label";
+import {
+  chatGptClientId, mcpOAuthConsentPath, mcpOAuthIssuerPath, mcpOAuthLoginPath, mcpOAuthScopes, mcpPath,
+} from "@/lib/mcp-oauth-config";
 
 export const provider = "y4";
 export const issuer = "https://account.y4.gg";
@@ -34,10 +40,14 @@ export function mayAccess(user: { email?: string; emailVerified?: boolean }) {
 }
 
 function configureAuth() {
+  const origin = workspaceUrl();
+  const resource = new URL(mcpPath, origin).href;
   return betterAuth({
     appName: "Label Studio",
-    baseURL: workspaceUrl(),
+    baseURL: origin,
+    basePath: mcpOAuthIssuerPath,
     secret: required("BETTER_AUTH_SECRET"),
+    disabledPaths: ["/token"],
     database: drizzleAdapter(getDb(), { provider: "pg", schema, transaction: true }),
     account: {
       accountLinking: { enabled: false },
@@ -52,8 +62,26 @@ function configureAuth() {
         }
       },
     },
-    onAPIError: { errorURL: new URL("/auth/error", workspaceUrl()).href },
+    onAPIError: { errorURL: new URL("/auth/error", origin).href },
     plugins: [
+      jwt({ disableSettingJwtHeader: true }),
+      oauthProvider({
+        loginPage: mcpOAuthLoginPath,
+        consentPage: mcpOAuthConsentPath,
+        selectAccount: { page: mcpOAuthLoginPath, shouldRedirect: () => false },
+        scopes: [...mcpOAuthScopes],
+        grantTypes: ["authorization_code", "refresh_token"],
+        advertisedMetadata: { token_endpoint_auth_methods_supported: ["private_key_jwt"] },
+        resources: [{ identifier: resource, name: "Label Studio", allowedScopes: [...mcpOAuthScopes] }],
+        clientRegistrationDefaultResources: [resource],
+        accessTokenExpiresIn: 15 * 60,
+      }),
+      cimd({
+        metadataProfile: "mcp-2026-07-28",
+        isMetadataDocumentUrlAllowed: (url) => url === chatGptClientId,
+        originBoundFields: ["redirect_uris", "post_logout_redirect_uris"],
+        fetchClientMetadataResource,
+      }),
       genericOAuth({
         config: [{
           providerId: provider,
@@ -87,4 +115,35 @@ export async function workspaceSession(headers: Headers) {
   if (!mayAccess(session.user)) return { status: "denied" } as const;
   const { id, name, email } = session.user;
   return { status: "allowed", user: { id, name, email } } as const;
+}
+
+export function workspaceRedirect(path: string) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: new URL(path, workspaceUrl()).href, "Cache-Control": "no-store" },
+  });
+}
+
+export async function signInWithY4(
+  headers: Headers,
+  returnTo: string,
+  options?: { prompt?: "login" | "select_account"; oauthQuery?: string },
+) {
+  const origin = workspaceUrl();
+  const body = {
+    provider,
+    callbackURL: new URL(returnTo, origin).href,
+    errorCallbackURL: new URL("/auth/error", origin).href,
+    additionalParams: options?.prompt ? { prompt: options.prompt } : undefined,
+    oauth_query: options?.oauthQuery,
+  };
+  const response = await getAuth().api.signInSocial({ headers, body, asResponse: true });
+  const location = response.headers.get("location");
+  if (!response.ok || !location || new URL(location).origin !== issuer) {
+    return workspaceRedirect("/auth/error");
+  }
+
+  const responseHeaders = new Headers({ Location: location, "Cache-Control": "no-store" });
+  for (const cookie of response.headers.getSetCookie()) responseHeaders.append("Set-Cookie", cookie);
+  return new Response(null, { status: 303, headers: responseHeaders });
 }

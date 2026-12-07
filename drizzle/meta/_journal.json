@@ -15,6 +15,13 @@
       "when": 1796651480102,
       "tag": "0001_mcp_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796654299192,
+      "tag": "0002_mcp_oauth",
+      "breakpoints": true
     }
   ]
 }

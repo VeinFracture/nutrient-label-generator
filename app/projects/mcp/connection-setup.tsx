@@ -7,6 +7,21 @@ import { Input } from "@/components/ui/input";
 import { manageMcpToken } from "./actions";
 import { useCopyText } from "./use-copy-text";
 
+export function CopyServerUrl({ url }: { url: string }) {
+  const { copy, copyStatus } = useCopyText(url, "Server URL");
+
+  return (
+    <div className="mt-4">
+      <label htmlFor="mcp-server-url" className="text-sm font-medium">Server URL</label>
+      <div className="mt-2 flex items-center gap-2">
+        <Input id="mcp-server-url" value={url} readOnly spellCheck={false} className="h-9 border-border bg-background font-mono" />
+        <Button type="button" onClick={copy} size="lg" variant="outline"><Copy /> Copy URL</Button>
+      </div>
+      <p role="status" className={copyStatus ? "mt-2 text-sm text-muted-foreground" : "sr-only"}>{copyStatus}</p>
+    </div>
+  );
+}
+
 export function ConnectionSetup({
   active,
   codexCommand,
