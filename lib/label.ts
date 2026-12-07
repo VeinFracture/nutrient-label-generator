@@ -1,5 +1,6 @@
 export const ingredientUnits = ["mg", "g", "µg", "IU"] as const;
 export const maxCategories = 12;
+export const maxIngredientGroups = maxCategories + 1; // Allow an uncategorized group alongside the named categories.
 export const maxIngredients = 120;
 export const maxBackgroundBytes = 4 * 1024 * 1024;
 export const amountPattern = /^\d{1,6}(?:\.\d{1,3})?$/;
