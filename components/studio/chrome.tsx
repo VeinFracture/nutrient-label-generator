@@ -24,18 +24,29 @@ export function StudioBar({ children }: { children?: ReactNode }) {
 
 export function StudioLoading({ editor = false }: { editor?: boolean }) {
   return (
-    <div role="status" className="studio-width py-9">
+    <div role="status" className={editor ? "studio-width py-9" : "studio-width pt-9 pb-16 sm:pt-12"}>
       <span className="sr-only">{editor ? "Loading label editor" : "Loading projects"}</span>
-      <Skeleton className="mb-4 h-6 w-29" />
-      <Skeleton className="mb-7 h-10 w-65 max-w-full" />
       {editor ? (
-        <div className="grid gap-5 lg:grid-cols-2" aria-hidden="true">
-          <Skeleton className="h-72" />
-          <Skeleton className="h-93" />
+        <div aria-hidden="true">
+          <Skeleton className="mb-4 h-6 w-29" />
+          <Skeleton className="mb-7 h-10 w-65 max-w-full" />
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-93" />
+          </div>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
-          {[0, 1, 2].map((item) => <Skeleton key={item} className="h-53" />)}
+        <div aria-hidden="true">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
+              <Skeleton className="h-9 w-full min-w-0 sm:max-w-xs" />
+              <Skeleton className="h-9 w-20 shrink-0" />
+            </div>
+            <Skeleton className="ml-auto h-9 w-34 shrink-0" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((item) => <Skeleton key={item} className="h-53" />)}
+          </div>
         </div>
       )}
     </div>

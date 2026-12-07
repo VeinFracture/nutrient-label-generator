@@ -48,18 +48,20 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const search = query.toLowerCase();
   const matches = projects.filter(({ name, title }) => name.toLowerCase().includes(search) || title.toLowerCase().includes(search));
+  const projectCount = projects.length;
+  const searchLabel = `Search ${projectCount} ${projectCount === 1 ? "project" : "projects"}`;
 
   return (
     <main className="studio-width pt-9 pb-16 sm:pt-12">
       <h1 className="sr-only">All projects</h1>
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        {projects.length > 0 && (
+        {projectCount > 0 && (
           <Form action="/projects" className="flex w-full flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap" role="search">
             <div className="relative w-full min-w-0 sm:max-w-xs">
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-              <Input key={query} aria-label="Search projects" name="q" type="search" defaultValue={query}
-                placeholder="Search projects" maxLength={100} className="h-9 bg-background pl-9 border-border" />
+              <Input key={query} aria-label={searchLabel} name="q" type="search" defaultValue={query}
+                placeholder={searchLabel} maxLength={100} className="h-9 bg-background pl-9 border-border" />
             </div>
             <Button type="submit" size="lg" variant="outline">Search</Button>
             {query && <Link href="/projects" className={buttonVariants({ variant: "ghost", size: "lg" })}>Clear search</Link>}
