@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label as FieldLabel } from "@/components/ui/label";
 import { maxBackgroundBytes, servingsPattern, type Label, type ProjectContent } from "@/lib/label";
 import { exportLabel } from "@/lib/render-label";
+import { EditorCard } from "./editor-card";
 import { IngredientGroups } from "./ingredient-groups";
 import { LabelPreview } from "./label-preview";
 
@@ -176,9 +177,8 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
             </div>
           )}
           <fieldset disabled={saving} className="grid min-w-0 gap-4">
-            <section aria-labelledby={`${editorId}-details`} className="border bg-background p-5">
-              <h2 id={`${editorId}-details`} className="font-semibold">Label details</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <EditorCard title="Label details">
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
                   <FieldLabel htmlFor={`${editorId}-name`}>Project name</FieldLabel>
                   <Input id={`${editorId}-name`} required maxLength={100} value={content.name} placeholder="Enter a project name"
@@ -196,13 +196,12 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
                     onChange={(event) => changeLabel({ servings: event.target.value })} />
                 </div>
               </div>
-            </section>
+            </EditorCard>
 
             <IngredientGroups editorId={editorId} categories={content.label.categories} onChange={(categories) => changeLabel({ categories })} />
 
-            <section aria-labelledby={`${editorId}-appearance`} className="border bg-background p-5">
-              <h2 id={`${editorId}-appearance`} className="font-semibold">Appearance</h2>
-              <div className="mt-4 grid grid-cols-3 gap-3">
+            <EditorCard title="Appearance">
+              <div className="grid grid-cols-3 gap-3 px-5">
                 {colors.map(([key, name]) => (
                   <div key={key} className="grid content-start gap-2">
                     <FieldLabel htmlFor={`${editorId}-${key}`} className="text-xs leading-4 sm:text-sm">{name}</FieldLabel>
@@ -212,7 +211,7 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
                   </div>
                 ))}
               </div>
-              <div className="mt-5 grid gap-2 border-t pt-4">
+              <div className="mx-5 mt-5 mb-5 grid gap-2 border-t pt-4">
                 <FieldLabel htmlFor={`${editorId}-image`}>Background image</FieldLabel>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input type="file" id={`${editorId}-image`} accept="image/png,image/jpeg,image/webp"
@@ -242,7 +241,7 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
                 </p>
                 {uploadError && <p role="alert" className="text-xs text-destructive">{uploadError}</p>}
               </div>
-            </section>
+            </EditorCard>
           </fieldset>
         </form>
 

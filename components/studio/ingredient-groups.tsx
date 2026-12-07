@@ -12,6 +12,7 @@ import {
   type Category,
   type Ingredient,
 } from "@/lib/label";
+import { EditorCard } from "./editor-card";
 
 function move<T>(items: T[], index: number, offset: number) {
   const updated = [...items];
@@ -93,12 +94,9 @@ export function IngredientGroups({ editorId, categories, onChange }: {
   }
 
   return (
-    <section aria-labelledby={`${editorId}-ingredients`} className="border bg-background">
-      <div className="flex flex-wrap items-start justify-between gap-3 p-5">
-        <div>
-          <h2 id={`${editorId}-ingredients`} className="font-semibold">Ingredients</h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Enter amounts per serving. Use categories to group ingredients by purpose.</p>
-        </div>
+    <EditorCard title="Ingredients">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
+        <p className="flex-1 basis-56 text-xs leading-5 text-muted-foreground">Enter amounts per serving. Use categories to group ingredients by purpose.</p>
         <Button type="button" variant="outline" onClick={addCategory} disabled={categories.length >= maxCategories}>
           <Plus /> Add category
         </Button>
@@ -184,6 +182,6 @@ export function IngredientGroups({ editorId, categories, onChange }: {
           Each label supports up to {maxIngredients} ingredients and {maxCategories} categories.
         </p>
       )}
-    </section>
+    </EditorCard>
   );
 }
