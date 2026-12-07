@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { ArrowUpRight, FilePlus2, Layers3, LogOut, Plus, Search } from "lucide-react";
+import { ArrowUpRight, FilePlus2, Layers3, LogOut, Plug, Plus, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StudioBar, StudioLoading } from "@/components/studio/chrome";
@@ -58,9 +58,14 @@ async function ProjectLibrary({ searchParams }: { searchParams: Promise<{ q?: st
             {projects.length} {projects.length === 1 ? "project" : "projects"} in the shared workspace
           </p>
         </div>
-        <Link href="/projects/new" className={buttonVariants({ size: "lg" })}>
-          <Plus /> New project
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/projects/mcp" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Plug /> MCP setup
+          </Link>
+          <Link href="/projects/new" className={buttonVariants({ size: "lg" })}>
+            <Plus /> New project
+          </Link>
+        </div>
       </div>
 
       {projects.length > 0 && (

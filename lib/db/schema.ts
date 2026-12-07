@@ -51,6 +51,11 @@ export const verification = pgTable("verification", {
   ...auditColumns,
 }, (table) => [index("verification_identifier_idx").on(table.identifier)]);
 
+export const mcpToken = pgTable("mcp_token", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+});
+
 export const project = pgTable("project", {
   id: uuid("id").primaryKey(),
   name: text("name").notNull(),

@@ -22,12 +22,12 @@ export function workspaceUrl() {
 }
 
 export function projectReturnPath(value: string | null) {
-  if (value === "/projects/new") return value;
+  if (value === "/projects/new" || value === "/projects/mcp") return value;
   if (value?.startsWith("/projects/") && projectIdPattern.test(value.slice("/projects/".length))) return value;
   return "/projects";
 }
 
-function mayAccess(user: { email?: string; emailVerified?: boolean }) {
+export function mayAccess(user: { email?: string; emailVerified?: boolean }) {
   const email = user.email?.trim().toLowerCase();
   return !!email && user.emailVerified === true &&
     (process.env.ALLOWED_EMAILS ?? "").toLowerCase().split(",").some((entry) => entry.trim() === email);

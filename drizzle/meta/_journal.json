@@ -8,6 +8,13 @@
       "when": 1796595292197,
       "tag": "0000_initial_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796651480102,
+      "tag": "0001_mcp_tokens",
+      "breakpoints": true
     }
   ]
 }
