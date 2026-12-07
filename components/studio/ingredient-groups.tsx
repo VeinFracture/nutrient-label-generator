@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -9,19 +9,12 @@ import {
   amountPattern,
   ingredientUnits,
   maxCategories,
-  maxIngredientGroups,
   maxIngredients,
   type Category,
   type Ingredient,
 } from "@/lib/label";
 import { ConfirmationPopup } from "./confirmation-popup";
 import { EditorCard } from "./editor-card";
-
-const uncategorized = "uncategorized";
-const ingredientDragType = "application/x-label-ingredient";
-
-type IngredientLocation = { categoryId: string; ingredientId: string };
-type IngredientDestination = { categoryId: string; ingredientId?: string; edge?: "before" | "after" };
 
 function move<T>(items: T[], index: number, offset: number) {
   const updated = [...items];
@@ -50,21 +43,15 @@ function OrderButtons({ name, index, length, onMove }: {
   );
 }
 
-export function IngredientGroups({ editorId, categories, dragDisabled = false, onChange }: {
+export function IngredientGroups({ editorId, categories, onChange }: {
   editorId: string;
   categories: Category[];
-  dragDisabled?: boolean;
   onChange: (value: Category[]) => void;
 }) {
   const [categoryToRemove, setCategoryToRemove] = useState<string | null>(null);
-  const [draggedIngredient, setDraggedIngredient] = useState<IngredientLocation | null>(null);
-  const [dropTarget, setDropTarget] = useState<IngredientDestination | null>(null);
   const removeTrigger = useRef<HTMLElement>(null);
   const addCategoryButton = useRef<HTMLButtonElement>(null);
   const atIngredientLimit = categories.reduce((count, category) => count + category.ingredients.length, 0) >= maxIngredients;
-  const uncategorizedGroups = categories.filter(({ name }) => !name.trim());
-  const atNamedCategoryLimit = categories.length - uncategorizedGroups.length >= maxCategories;
-  const atCategoryLimit = atNamedCategoryLimit || categories.length >= maxIngredientGroups;
   const pendingCategory = categories.find(({ id }) => id === categoryToRemove);
   const pendingIngredientCount = pendingCategory?.ingredients.length ?? 0;
 
@@ -87,7 +74,7 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
     if (category) {
       updateCategory(category.id, { ingredients: [...category.ingredients, ingredient] });
     } else {
-      onChange([...categories, { id: crypto.randomUUID(), name: "", ingredients: [ingredient] }]);
+      onChange([{ id: crypto.randomUUID(), name: "", ingredients: [ingredient] }]);
     }
     focusField(`ingredient-${ingredient.id}`);
   }
@@ -98,88 +85,14 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
     });
   }
 
-  function moveIngredient(source: IngredientLocation, destination: IngredientDestination) {
-    const from = categories.find(({ id }) => id === source.categoryId);
-    const ingredient = from?.ingredients.find(({ id }) => id === source.ingredientId);
-    if (!from || !ingredient || ingredient.id === destination.ingredientId) return;
-
-    const to = destination.categoryId === uncategorized
-      ? uncategorizedGroups[0]
-      : categories.find(({ id }) => id === destination.categoryId);
-    if (!to && (destination.categoryId !== uncategorized || categories.length >= maxIngredientGroups)) return;
-
-    const remaining = from.ingredients.filter(({ id }) => id !== ingredient.id);
-    const destinationIngredients = to?.id === from.id ? remaining : to?.ingredients ?? [];
-    const anchorIndex = destination.ingredientId
-      ? destinationIngredients.findIndex(({ id }) => id === destination.ingredientId)
-      : -1;
-    const insertAt = anchorIndex < 0 ? destinationIngredients.length : anchorIndex + Number(destination.edge === "after");
-    if (to?.id === from.id && from.ingredients[insertAt]?.id === ingredient.id) return;
-
-    const updatedIngredients = [...destinationIngredients];
-    updatedIngredients.splice(insertAt, 0, ingredient);
-    const updated = categories.map((group) => {
-      if (group.id === to?.id) return { ...group, ingredients: updatedIngredients };
-      if (group.id === from.id) return { ...group, ingredients: remaining };
+  function moveIngredient(category: Category, ingredient: Ingredient, targetId: string) {
+    if (targetId === category.id || !categories.some(({ id }) => id === targetId)) return;
+    onChange(categories.map((group) => {
+      if (group.id === targetId) return { ...group, ingredients: [...group.ingredients, ingredient] };
+      if (group.id === category.id) return { ...group, ingredients: group.ingredients.filter(({ id }) => id !== ingredient.id) };
       return group;
-    });
-    if (!to) updated.push({ id: crypto.randomUUID(), name: "", ingredients: updatedIngredients });
-    onChange(updated);
-  }
-
-  function startDrag(event: DragEvent<HTMLElement>, source: IngredientLocation) {
-    event.dataTransfer.setData(ingredientDragType, source.ingredientId);
-    event.dataTransfer.effectAllowed = "move";
-    const row = event.currentTarget.closest("[data-ingredient-row]");
-    if (row) {
-      const { left, top } = row.getBoundingClientRect();
-      event.dataTransfer.setDragImage(row, event.clientX - left, event.clientY - top);
-    }
-    setDraggedIngredient(source);
-  }
-
-  function endDrag() {
-    setDraggedIngredient(null);
-    setDropTarget(null);
-  }
-
-  function ingredientDropProps(categoryId: string, ingredientId?: string) {
-    if (dragDisabled) return {};
-
-    function destination(event: DragEvent<HTMLElement>): IngredientDestination {
-      if (!ingredientId) return { categoryId };
-      const { top, height } = event.currentTarget.getBoundingClientRect();
-      return { categoryId, ingredientId, edge: event.clientY < top + height / 2 ? "before" : "after" };
-    }
-
-    return {
-      onDragOver(event: DragEvent<HTMLElement>) {
-        if (!draggedIngredient || !event.dataTransfer.types.includes(ingredientDragType)) return;
-        event.stopPropagation();
-        if (draggedIngredient.ingredientId === ingredientId) {
-          setDropTarget(null);
-          return;
-        }
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        const next = destination(event);
-        setDropTarget((current) => current?.categoryId === next.categoryId && current.ingredientId === next.ingredientId
-          && current.edge === next.edge ? current : next);
-      },
-      onDragLeave(event: DragEvent<HTMLElement>) {
-        if (!draggedIngredient || !event.dataTransfer.types.includes(ingredientDragType)) return;
-        event.stopPropagation();
-        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-        setDropTarget((current) => current?.categoryId === categoryId && current.ingredientId === ingredientId ? null : current);
-      },
-      onDrop(event: DragEvent<HTMLElement>) {
-        if (!draggedIngredient || event.dataTransfer.getData(ingredientDragType) !== draggedIngredient.ingredientId) return;
-        event.preventDefault();
-        event.stopPropagation();
-        endDrag();
-        moveIngredient(draggedIngredient, destination(event));
-      },
-    };
+    }));
+    focusField(`ingredient-${ingredient.id}`);
   }
 
   function removeCategory(categoryId: string) {
@@ -189,21 +102,23 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
   return (
     <EditorCard title="Ingredients">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
-        <p className="flex-1 basis-56 text-xs leading-5 text-muted-foreground">Enter amounts per serving. Drag ingredients to reorder them or move them between categories.</p>
-        <Button ref={addCategoryButton} type="button" variant="outline" onClick={addCategory} disabled={atCategoryLimit}>
+        <p className="flex-1 basis-56 text-xs leading-5 text-muted-foreground">Enter amounts per serving. Use categories to group ingredients by purpose.</p>
+        <Button ref={addCategoryButton} type="button" variant="outline" onClick={addCategory} disabled={categories.length >= maxCategories}>
           <Plus /> Add category
         </Button>
       </div>
+      {!categories.length && (
+        <div className="border-t border-dashed px-5 py-5">
+          <Button type="button" variant="secondary" onClick={() => addIngredient()}><Plus /> Add ingredient</Button>
+        </div>
+      )}
       {categories.map((category, groupIndex) => {
-        const groupName = category.name.trim() || "Uncategorized";
-        const nameLocked = atNamedCategoryLimit && !category.name.trim();
+        const groupName = category.name.trim() || `category ${groupIndex + 1}`;
         return (
-          <div className="border-t" key={category.id} {...ingredientDropProps(category.id)}>
-            <div className="flex flex-wrap items-center gap-2 bg-muted/55 px-4 py-2.5 data-[drop-active]:bg-primary/10 data-[drop-active]:ring-2 data-[drop-active]:ring-primary data-[drop-active]:ring-inset"
-              data-drop-active={dropTarget?.categoryId === category.id && !dropTarget.ingredientId ? "" : undefined}>
+          <div className="border-t" key={category.id}>
+            <div className="flex flex-wrap items-center gap-2 bg-muted/55 px-4 py-2.5">
               <Input id={`${editorId}-category-${category.id}`} aria-label={`Category ${groupIndex + 1} name`}
-                placeholder="Uncategorized" value={category.name} maxLength={80} readOnly={nameLocked}
-                title={nameLocked ? "Clear another category name before naming this group." : undefined}
+                placeholder="Uncategorized" value={category.name} maxLength={80}
                 className="max-w-75 flex-1 border-border bg-background font-medium"
                 onChange={(event) => updateCategory(category.id, { name: event.target.value })} />
               <div className="ml-auto flex items-center">
@@ -223,25 +138,13 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
               </div>
             </div>
             {category.ingredients.map((item, index) => {
-              const location = { categoryId: category.id, ingredientId: item.id };
               const rowName = item.name.trim() || `ingredient ${index + 1}`;
               return (
-                <div key={item.id} data-ingredient-row
-                  data-dragging={draggedIngredient?.ingredientId === item.id ? "" : undefined}
-                  data-drop-edge={dropTarget?.ingredientId === item.id ? dropTarget.edge : undefined}
-                  className="relative grid gap-2 border-t px-4 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:z-10 before:hidden before:h-0.5 before:bg-primary data-[dragging]:opacity-50 data-[drop-edge=before]:before:top-0 data-[drop-edge=before]:before:block data-[drop-edge=after]:before:bottom-0 data-[drop-edge=after]:before:block sm:grid-cols-[minmax(0,1fr)_6rem_4.6rem_auto]"
-                  {...ingredientDropProps(category.id, item.id)}>
-                  <div className="flex min-w-0 items-center gap-1">
-                    <span draggable={!dragDisabled} aria-hidden="true" title={dragDisabled ? undefined : `Drag ${rowName}`}
-                      className="flex h-8 w-5 shrink-0 items-center justify-center text-muted-foreground [&[draggable=true]]:cursor-grab [&[draggable=true]:active]:cursor-grabbing"
-                      onDragStart={(event) => startDrag(event, location)} onDragEnd={endDrag}>
-                      <GripVertical className="pointer-events-none size-4" />
-                    </span>
-                    <Input id={`${editorId}-ingredient-${item.id}`} aria-label={`Ingredient ${index + 1} name in ${groupName}`}
-                      placeholder="Ingredient name" required maxLength={100} value={item.name}
-                      className="bg-background border-border"
-                      onChange={(event) => updateIngredient(category, item.id, { name: event.target.value })} />
-                  </div>
+                <div key={item.id} className="grid gap-2 border-t px-4 py-3 sm:grid-cols-[minmax(0,1fr)_6rem_4.6rem_auto]">
+                  <Input id={`${editorId}-ingredient-${item.id}`} aria-label={`Ingredient ${index + 1} name in ${groupName}`}
+                    placeholder="Ingredient name" required maxLength={100} value={item.name}
+                    className="bg-background border-border"
+                    onChange={(event) => updateIngredient(category, item.id, { name: event.target.value })} />
                   <div className="flex gap-2 sm:contents">
                     <Input aria-label={`Amount for ${rowName}`} placeholder="Amount" required
                       inputMode="decimal" maxLength={10} pattern={amountPattern.source} value={item.amount}
@@ -252,15 +155,30 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
                       onChange={(event) => updateIngredient(category, item.id, { unit: event.target.value as Ingredient["unit"] })}>
                       {ingredientUnits.map((unit) => <NativeSelectOption key={unit} value={unit}>{unit}</NativeSelectOption>)}
                     </NativeSelect>
-                    <Button type="button" size="icon" variant="ghost" className="ml-auto hover:text-destructive"
-                      title={`Remove ${rowName}`} aria-label={`Remove ${rowName}`}
-                      onClick={() => updateCategory(category.id, { ingredients: category.ingredients.filter(({ id }) => id !== item.id) })}>
-                      <Trash2 />
-                    </Button>
+                    <div className="ml-auto flex">
+                      <OrderButtons name={rowName} index={index} length={category.ingredients.length}
+                        onMove={(offset) => updateCategory(category.id, { ingredients: move(category.ingredients, index, offset) })} />
+                      <Button type="button" size="icon" variant="ghost" className="hover:text-destructive"
+                        title={`Remove ${rowName}`} aria-label={`Remove ${rowName}`}
+                        onClick={() => updateCategory(category.id, { ingredients: category.ingredients.filter(({ id }) => id !== item.id) })}>
+                        <Trash2 />
+                      </Button>
+                    </div>
                   </div>
                   <Input aria-label={`Detail for ${rowName}`} placeholder="Details (optional)" maxLength={120}
                     value={item.detail} className="h-7 bg-transparent text-muted-foreground sm:col-span-3"
                     onChange={(event) => updateIngredient(category, item.id, { detail: event.target.value })} />
+                  {categories.length > 1 && (
+                    <NativeSelect size="sm" className="max-w-full sm:col-span-4" aria-label={`Category for ${rowName}`}
+                      value="" onChange={(event) => moveIngredient(category, item, event.target.value)}>
+                      <NativeSelectOption value="" disabled>Move to category</NativeSelectOption>
+                      {categories.filter(({ id }) => id !== category.id).map((group) => (
+                        <NativeSelectOption key={group.id} value={group.id}>
+                          {group.name || `Uncategorized (${categories.indexOf(group) + 1})`}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  )}
                 </div>
               );
             })}
@@ -272,19 +190,9 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
           </div>
         );
       })}
-      {!uncategorizedGroups.length && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed bg-muted/25 px-4 py-2.5 data-[drop-active]:bg-primary/10 data-[drop-active]:ring-2 data-[drop-active]:ring-primary data-[drop-active]:ring-inset"
-          data-drop-active={dropTarget?.categoryId === uncategorized ? "" : undefined}
-          {...ingredientDropProps(uncategorized)}>
-          <p className="text-sm font-medium">Uncategorized</p>
-          <Button type="button" variant="ghost" onClick={() => addIngredient()} disabled={atIngredientLimit}>
-            <Plus /> Add ingredient
-          </Button>
-        </div>
-      )}
-      {(atIngredientLimit || atCategoryLimit) && (
+      {(atIngredientLimit || categories.length >= maxCategories) && (
         <p role="status" className="border-t px-5 py-2.5 text-xs text-muted-foreground">
-          Each label supports up to {maxIngredients} ingredients and {maxCategories} named categories.
+          Each label supports up to {maxIngredients} ingredients and {maxCategories} categories.
         </p>
       )}
       <ConfirmationPopup
