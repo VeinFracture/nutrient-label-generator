@@ -4,15 +4,14 @@ import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCopyText } from "./use-copy-text";
 
-export function AgentPrompt({ endpoint }: { endpoint: string }) {
-  const prompt = `Use the Label Studio MCP server at ${endpoint} over Streamable HTTP to create or edit my label.
+export function AgentPrompt({ endpoint, codexCommand }: { endpoint: string; codexCommand: string }) {
+  const prompt = `Set up Label Studio in my MCP client. Register a server named label-studio using Streamable HTTP at ${endpoint}. Configure bearer authentication using the LABEL_STUDIO_MCP_TOKEN environment variable.
 
-For a new label, call create_label. For an existing label, use list_labels to find the project and get_label to read its current fields and revision. Call update_label with that revision and the requested changes. When editing categories or ingredients, send the full categories list and preserve unchanged entries and their IDs.
+For Codex CLI, run this command and verify the server appears in codex mcp list.
 
-If the revision changed, read the label again before retrying. Ask me if a newer edit conflicts with my request. After saving, give me the project link.
+${codexCommand}
 
-My request
-[Describe the label to create or the changes to make.]`;
+If the token variable is missing, ask me to set it locally before restarting the client.`;
   const { copy, copyStatus } = useCopyText(prompt, "Prompt");
 
   return (
@@ -21,7 +20,7 @@ My request
         <div>
           <h2 id="agent-prompt-heading" className="text-lg font-semibold tracking-tight">Agent prompt</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Paste this into your agent and replace the last line with your label request.
+            Paste this into your agent to have it configure the Label Studio MCP server.
           </p>
         </div>
         <Button type="button" size="lg" variant="outline" onClick={copy}>

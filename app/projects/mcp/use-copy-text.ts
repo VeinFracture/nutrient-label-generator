@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function useCopyText(text: string, subject: "Token" | "Prompt") {
+export function useCopyText(text: string, subject: "Token" | "Prompt" | "Command") {
   const [copyStatus, setCopyStatus] = useState("");
 
   async function copy() {
