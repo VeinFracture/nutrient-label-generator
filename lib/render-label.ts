@@ -54,7 +54,7 @@ export function drawLabel(
   canvas: HTMLCanvasElement,
   label: Label,
   background: HTMLImageElement | null,
-  requestedScale = 1,
+  { scale: requestedScale = 1, maxHeight = Infinity }: { scale?: number; maxHeight?: number } = {},
 ) {
   const drawingContext = canvas.getContext("2d", { alpha: false });
   if (!drawingContext) throw new Error("Canvas is unavailable.");
@@ -162,13 +162,14 @@ export function drawLabel(
   }
 
   const height = y + inset - 7;
-  const scale = Math.min(requestedScale, 16_384 / height, Math.sqrt(32_000_000 / (width * height)));
+  const visibleHeight = Math.min(height, maxHeight);
+  const scale = Math.min(requestedScale, 16_384 / visibleHeight, Math.sqrt(32_000_000 / (width * visibleHeight)));
   canvas.width = Math.floor(width * scale);
-  canvas.height = Math.floor(height * scale);
+  canvas.height = Math.floor(visibleHeight * scale);
   context.scale(scale, scale);
   context.textBaseline = "top";
   context.fillStyle = label.backgroundColor;
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, width, visibleHeight);
 
   if (background) {
     const cover = Math.max(width / background.naturalWidth, height / background.naturalHeight);
@@ -182,7 +183,7 @@ export function drawLabel(
 export async function exportLabel(label: Label, name: string, source: File | string | null) {
   const [background] = await Promise.all([loadLabelBackground(source), loadLabelFonts()]);
   const canvas = document.createElement("canvas");
-  drawLabel(canvas, label, background, 2);
+  drawLabel(canvas, label, background, { scale: 2 });
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!png) throw new Error("PNG encoding failed.");
 

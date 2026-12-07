@@ -46,8 +46,8 @@ export function StudioLoading({ editor = false }: { editor?: boolean }) {
               <Skeleton className="h-9 w-34 shrink-0" />
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((item) => <Skeleton key={item} className="h-53" />)}
+          <div className="project-grid">
+            {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-90 last:hidden xl:last:block" />)}
           </div>
         </div>
       )}

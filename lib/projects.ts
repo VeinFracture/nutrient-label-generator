@@ -9,31 +9,32 @@ import { requireWorkspaceUser } from "@/lib/workspace";
 export const projectListTag = "projects";
 export const projectTag = (id: string) => `project:${id}`;
 
-function projectSummaries() {
-  return getDb().select({
-    id: project.id,
-    name: project.name,
-    title: sql<string>`${project.label}->>'title'`,
-    servings: sql<string>`${project.label}->>'servings'`,
-    inkColor: sql<string>`${project.label}->>'inkColor'`,
-    backgroundColor: sql<string>`${project.label}->>'backgroundColor'`,
-    categoryColor: sql<string>`${project.label}->>'categoryColor'`,
-    updatedAt: project.updatedAt,
-    updatedBy: user.name,
-  }).from(project)
-    .leftJoin(user, eq(project.updatedBy, user.id))
-    .orderBy(desc(project.updatedAt), project.id);
-}
+const projectOrder = [desc(project.updatedAt), project.id];
 
 async function readProjects() {
   "use cache";
   cacheTag(projectListTag);
   cacheLife("minutes");
-  return projectSummaries();
+  return getDb().select({
+    id: project.id,
+    name: project.name,
+    label: project.label,
+    revision: project.revision,
+    hasBackgroundImage: sql<boolean>`${project.backgroundImage} is not null`,
+    updatedAt: project.updatedAt,
+    updatedBy: user.name,
+  }).from(project)
+    .leftJoin(user, eq(project.updatedBy, user.id))
+    .orderBy(...projectOrder);
 }
 
 export async function loadProjectPage(offset: number, limit: number) {
-  return projectSummaries().offset(offset).limit(limit);
+  return getDb().select({
+    id: project.id,
+    name: project.name,
+    title: sql<string>`${project.label}->>'title'`,
+    updatedAt: project.updatedAt,
+  }).from(project).orderBy(...projectOrder).offset(offset).limit(limit);
 }
 
 export async function loadProject(id: string) {

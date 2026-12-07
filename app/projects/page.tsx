@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, FilePlus2, Layers3, LogOut, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StudioBar, StudioLoading } from "@/components/studio/chrome";
+import { LabelThumbnail } from "@/components/studio/label-thumbnail";
 import { listProjects } from "@/lib/projects";
 import { requireWorkspaceUser } from "@/lib/workspace";
 import { signOut } from "./actions";
@@ -46,24 +47,19 @@ async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?:
   const [projects, params] = await Promise.all([listProjects(), searchParams]);
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const search = query.toLowerCase();
-  const matches = projects.filter(({ name, title }) => name.toLowerCase().includes(search) || title.toLowerCase().includes(search));
+  const matches = projects.filter(({ name, label }) => name.toLowerCase().includes(search) || label.title.toLowerCase().includes(search));
 
   return (
     <ProjectLibrary query={query} projectCount={projects.length}>
       {matches.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="project-grid">
           {matches.map((item) => (
             <li key={item.id}>
               <Link href={`/projects/${item.id}`} className="group block border bg-card outline-offset-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
-                <div className="proof-surface flex h-36 items-center justify-center overflow-hidden border-b p-5" aria-hidden="true">
-                  <div className="w-full max-w-54 border border-black/10 p-2.5 shadow-sm" style={{ backgroundColor: item.backgroundColor, color: item.inkColor }}>
-                    <div className="truncate border-b-2 border-current pb-1 text-[1rem] leading-tight font-black tracking-[-0.05em] uppercase">{item.title}</div>
-                    <div className="mt-1 flex justify-between text-[0.5rem] font-bold uppercase"><span>Servings</span><span>{item.servings}</span></div>
-                    <div className="mt-2.5 h-2" style={{ backgroundColor: item.categoryColor }} />
-                    <div className="mt-1.5 h-2 border-y border-current opacity-65" />
-                    <div className="h-2 border-b border-current opacity-65" />
-                  </div>
-                </div>
+                <LabelThumbnail
+                  label={item.label}
+                  background={item.hasBackgroundImage ? `/projects/${item.id}/background?v=${item.revision}` : null}
+                />
                 <div className="flex items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <h2 className="truncate leading-5 font-semibold group-hover:text-primary">{item.name}</h2>
