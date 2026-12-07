@@ -98,7 +98,7 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
     });
   }
 
-  function moveIngredient(source: IngredientLocation, destination: IngredientDestination, restoreFocus = false) {
+  function moveIngredient(source: IngredientLocation, destination: IngredientDestination) {
     const from = categories.find(({ id }) => id === source.categoryId);
     const ingredient = from?.ingredients.find(({ id }) => id === source.ingredientId);
     if (!from || !ingredient || ingredient.id === destination.ingredientId) return;
@@ -125,7 +125,6 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
     });
     if (!to) updated.push({ id: crypto.randomUUID(), name: "", ingredients: updatedIngredients });
     onChange(updated);
-    if (restoreFocus) focusField(`ingredient-${ingredient.id}`);
   }
 
   function startDrag(event: DragEvent<HTMLElement>, source: IngredientLocation) {
@@ -253,31 +252,15 @@ export function IngredientGroups({ editorId, categories, dragDisabled = false, o
                       onChange={(event) => updateIngredient(category, item.id, { unit: event.target.value as Ingredient["unit"] })}>
                       {ingredientUnits.map((unit) => <NativeSelectOption key={unit} value={unit}>{unit}</NativeSelectOption>)}
                     </NativeSelect>
-                    <div className="ml-auto flex">
-                      <OrderButtons name={rowName} index={index} length={category.ingredients.length}
-                        onMove={(offset) => updateCategory(category.id, { ingredients: move(category.ingredients, index, offset) })} />
-                      <Button type="button" size="icon" variant="ghost" className="hover:text-destructive"
-                        title={`Remove ${rowName}`} aria-label={`Remove ${rowName}`}
-                        onClick={() => updateCategory(category.id, { ingredients: category.ingredients.filter(({ id }) => id !== item.id) })}>
-                        <Trash2 />
-                      </Button>
-                    </div>
+                    <Button type="button" size="icon" variant="ghost" className="ml-auto hover:text-destructive"
+                      title={`Remove ${rowName}`} aria-label={`Remove ${rowName}`}
+                      onClick={() => updateCategory(category.id, { ingredients: category.ingredients.filter(({ id }) => id !== item.id) })}>
+                      <Trash2 />
+                    </Button>
                   </div>
                   <Input aria-label={`Detail for ${rowName}`} placeholder="Details (optional)" maxLength={120}
                     value={item.detail} className="h-7 bg-transparent text-muted-foreground sm:col-span-3"
                     onChange={(event) => updateIngredient(category, item.id, { detail: event.target.value })} />
-                  {(categories.length > 1 || !uncategorizedGroups.length) && (
-                    <NativeSelect size="sm" className="max-w-full sm:col-span-4" aria-label={`Category for ${rowName}`}
-                      value="" onChange={(event) => moveIngredient(location, { categoryId: event.target.value }, true)}>
-                      <NativeSelectOption value="" disabled>Move to…</NativeSelectOption>
-                      {!uncategorizedGroups.length && <NativeSelectOption value={uncategorized}>Uncategorized</NativeSelectOption>}
-                      {categories.map((group, index) => group.id !== category.id && (
-                        <NativeSelectOption key={group.id} value={group.id}>
-                          {group.name.trim() || (uncategorizedGroups.length > 1 ? `Uncategorized (${index + 1})` : "Uncategorized")}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  )}
                 </div>
               );
             })}
