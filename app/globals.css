@@ -141,12 +141,16 @@
 }
 
 @utility studio-width {
-  width: min(100% - 2rem, 90rem);
+  width: min(100% - 2rem, var(--studio-max-width, 90rem));
   margin-inline: auto;
 
   @media (min-width: 640px) {
-    width: min(100% - 4rem, 90rem);
+    width: min(100% - 4rem, var(--studio-max-width, 90rem));
   }
+}
+
+@utility editor-grid {
+  @apply grid gap-5 xl:grid-cols-[minmax(0,min(42rem,48%))_minmax(0,1fr)];
 }
 
 @utility project-grid {

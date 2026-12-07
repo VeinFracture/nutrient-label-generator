@@ -9,12 +9,12 @@ export const metadata: Metadata = { title: "New project" };
 
 export default function NewProjectPage() {
   return (
-    <>
+    <div className="xl:[--studio-max-width:100%]">
       <StudioBar />
       <Suspense fallback={<StudioLoading editor />}>
         <NewProject />
       </Suspense>
-    </>
+    </div>
   );
 }
 

@@ -158,7 +158,7 @@ export function Editor({ initialContent, stored }: { initialContent: ProjectCont
         </div>
       </div>
 
-      <div className="studio-width grid items-start gap-5 pt-5 pb-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)]">
+      <div className="studio-width editor-grid items-start pt-5 pb-12">
         <form ref={form} id={formId} onSubmit={submit} className="min-w-0">
           {saveIssue && (
             <div role="alert" className="mb-4 border border-destructive/40 bg-destructive/5 p-4 text-sm">
