@@ -50,11 +50,22 @@ export function formatNumber(value: number) {
   return numberFormat.format(value);
 }
 
+export function formatIngredientAmount({ amount, unit }: Ingredient) {
+  return amountPattern.test(amount) ? `${formatNumber(Number(amount))} ${unit}` : "—";
+}
+
 export function formatMass(thousandthsOfMg: number) {
   if (thousandthsOfMg >= 1_000_000) {
     return `${formatNumber(thousandthsOfMg / 1_000_000)} g`;
   }
   return `${formatNumber(thousandthsOfMg / 1_000)} mg`;
+}
+
+export function getPrintableCategories(label: Label) {
+  return label.categories.map((category) => ({
+    ...category,
+    ingredients: category.ingredients.filter((ingredient) => ingredient.name.trim()),
+  })).filter((category) => category.ingredients.length);
 }
 
 export function getLabelTotals(label: Label) {

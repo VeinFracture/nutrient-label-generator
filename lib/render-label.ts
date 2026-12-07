@@ -1,4 +1,4 @@
-import { amountPattern, categoryInk, formatMass, formatNumber, getLabelTotals, type Label } from "./label";
+import { categoryInk, formatIngredientAmount, formatMass, formatNumber, getLabelTotals, getPrintableCategories, type Label } from "./label";
 
 const width = 720;
 const inset = 24;
@@ -117,10 +117,7 @@ export function drawLabel(
   rule(y + 1, 4);
   y += 14;
 
-  const categories = label.categories.map((category) => ({
-    ...category,
-    ingredients: category.ingredients.filter((ingredient) => ingredient.name.trim()),
-  })).filter((category) => category.ingredients.length);
+  const categories = getPrintableCategories(label);
 
   if (categories.length) {
     text("Ingredient", inset, y, 15, 750);
@@ -146,8 +143,7 @@ export function drawLabel(
 
     for (const item of category.ingredients) {
       y += 8;
-      const amount = amountPattern.test(item.amount) ? `${formatNumber(Number(item.amount))} ${item.unit}` : "—";
-      text(amount, edge, y, 23, 900, { align: "right" });
+      text(formatIngredientAmount(item), edge, y, 23, 900, { align: "right" });
       y += textBlock(item.name.toUpperCase(), inset, y + 1, {
         size: 21, weight: 750, maxWidth: ingredientWidth, lineHeight: 25,
       });
