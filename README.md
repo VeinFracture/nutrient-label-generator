@@ -28,15 +28,15 @@ For production outside Docker, provide the same environment variables at runtime
 ## Deploy on Dokploy
 
 1. Create a Dokploy Application from this repository. Select **Dockerfile** as the build type, set **Dockerfile Path** to `Dockerfile` and **Docker Context Path** to `.`, and leave **Docker Build Stage** blank to use the final stage.
-2. Configure the variables from [Setup](#setup) in the application's **Environment** tab. Use the PostgreSQL address reachable from the application and set `BETTER_AUTH_URL` to the public HTTPS origin. Register the corresponding y4account redirect URI.
-3. Before the first deploy and whenever migrations change, run `bun run db:migrate` from a machine that can reach the deployment database. For PostgreSQL on Dokploy's default Docker network, run the migration target once from the repository root on the Dokploy host. The environment file in this command supplies `DATABASE_URL` to the migration container.
+2. Configure the variables from [Setup](#setup) in the application's **Environment** tab. If PostgreSQL runs on Dokploy, attach the app to the database's private Docker network and use the database's internal hostname and port in `DATABASE_URL`. The database can stay behind the firewall. The database role must be able to apply migrations. Set `BETTER_AUTH_URL` to the public HTTPS origin and register the corresponding y4account redirect URI.
+3. Add the public domain with HTTPS enabled, set its **Container Port** to `3000`, and deploy. The container applies pending migrations at startup using its runtime `DATABASE_URL`, then starts serving requests. A migration failure stops the container before the server starts.
 
-   ```sh
-   docker build --target migrate -t label-studio-migrate .
-   docker run --rm --network dokploy-network --env-file /path/to/production.env label-studio-migrate
-   ```
+The `migrate` Docker target is available for running migrations separately. On the Dokploy host, use the database's Docker network and an environment file that supplies `DATABASE_URL`.
 
-4. Add the public domain with HTTPS enabled, set its **Container Port** to `3000`, and deploy.
+```sh
+docker build --target migrate -t label-studio-migrate .
+docker run --rm --network dokploy-network --env-file /path/to/production.env label-studio-migrate
+```
 
 ## Editing labels
 
