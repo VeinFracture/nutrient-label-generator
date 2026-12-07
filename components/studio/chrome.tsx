@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
 import { ScanLine } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ThemeToggle } from "./theme-toggle";
 
 export function StudioBar({ children }: { children?: ReactNode }) {
   return (
     <header className="border-b bg-background">
-      <div className="studio-width flex min-h-15 items-center justify-between gap-4 py-2">
+      <div className="studio-width flex min-h-15 items-center justify-between gap-2 py-2 sm:gap-4">
         <div className="flex shrink-0 items-center gap-2.5 text-[0.925rem] font-semibold tracking-tight">
           <span className="grid size-8 place-items-center bg-primary text-primary-foreground">
             <ScanLine className="size-4.5" aria-hidden="true" />
           </span>
           Label Studio
         </div>
-        {children}
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          {children}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
