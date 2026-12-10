@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Label } from "@/lib/label";
-import { drawLabel, loadLabelBackground, loadLabelFonts } from "@/lib/render-label";
+import { drawLabel, labelCanvasWidth, loadLabelBackground, loadLabelFonts } from "@/lib/render-label";
+import { PreviewViewport } from "./preview-viewport";
 
-const thumbnailMaxHeight = 1080; // Enough to fill the preview on narrow cards.
-
-export function LabelThumbnail({ label, background }: { label: Label; background: string | null }) {
+export function LabelThumbnail({ name, label, background }: { name: string; label: Label; background: string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
 
@@ -22,7 +21,7 @@ export function LabelThumbnail({ label, background }: { label: Label; background
           loadLabelFonts(),
         ]);
         if (!active) return;
-        drawLabel(target, label, image, { maxHeight: thumbnailMaxHeight });
+        drawLabel(target, label, image);
         setStatus("ready");
       } catch {
         if (active) setStatus("unavailable");
@@ -43,15 +42,16 @@ export function LabelThumbnail({ label, background }: { label: Label; background
   }, [label, background]);
 
   return (
-    <div className="proof-surface relative h-72 overflow-hidden border-b" aria-hidden="true">
+    <PreviewViewport label={`${name} label preview`} ready={status === "ready"} className="relative h-72 border-b">
       <canvas
         ref={canvas}
+        aria-hidden="true"
         className="block h-auto w-full"
         style={{ visibility: status === "ready" ? "visible" : "hidden" }}
-        width={720}
+        width={labelCanvasWidth}
         height={240}
       />
       {status === "unavailable" && <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Preview unavailable</p>}
-    </div>
+    </PreviewViewport>
   );
 }
