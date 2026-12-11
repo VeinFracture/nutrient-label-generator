@@ -54,21 +54,20 @@ async function WorkspaceProjects({ searchParams }: { searchParams: Promise<{ q?:
       {matches.length ? (
         <ul className="project-grid">
           {matches.map((item) => (
-            <li key={item.id}>
-              <Link href={`/projects/${item.id}`} className="group block border bg-card outline-offset-3 hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
-                <LabelThumbnail
-                  label={item.label}
-                  background={item.hasBackgroundImage ? `/projects/${item.id}/background?v=${item.revision}` : null}
-                />
-                <div className="flex items-start justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <h2 className="truncate leading-5 font-semibold group-hover:text-primary">{item.name}</h2>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">
-                      Edited {dateFormat.format(item.updatedAt)}{item.updatedBy ? ` by ${item.updatedBy}` : ""}
-                    </p>
-                  </div>
-                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+            <li key={item.id} className="min-w-0 border bg-card has-[a:hover]:border-primary">
+              <LabelThumbnail
+                name={item.name}
+                label={item.label}
+                background={item.hasBackgroundImage ? `/projects/${item.id}/background?v=${item.revision}` : null}
+              />
+              <Link href={`/projects/${item.id}`} className="group/link flex items-start justify-between gap-3 p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                <div className="min-w-0">
+                  <h2 className="truncate leading-5 font-semibold group-hover/link:text-primary">{item.name}</h2>
+                  <p className="mt-1 truncate text-xs text-muted-foreground">
+                    Edited {dateFormat.format(item.updatedAt)}{item.updatedBy ? ` by ${item.updatedBy}` : ""}
+                  </p>
                 </div>
+                <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover/link:text-primary" aria-hidden="true" />
               </Link>
             </li>
           ))}

@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { formatMass, getLabelTotals, type Label } from "@/lib/label";
 import { drawLabel, labelCanvasWidth, loadLabelBackground, loadLabelFonts } from "@/lib/render-label";
+import { PreviewViewport } from "./preview-viewport";
 
 export function LabelPreview({ id, label, background }: { id: string; label: Label; background: File | string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -51,11 +52,10 @@ export function LabelPreview({ id, label, background }: { id: string; label: Lab
 
   return (
     <aside id={id} aria-labelledby={`${id}-title`} className="flex min-w-0 scroll-mt-4 flex-col border bg-background xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)]">
-      <div className="flex shrink-0 items-center justify-between gap-5 border-b px-5 py-3.5">
-        <h2 id={`${id}-title`} className="text-sm font-semibold">Label preview</h2>
-      </div>
-      {showError && <p role="status" className="shrink-0 px-5 py-3 text-sm text-destructive">The proof couldn’t render. Check the background image and try again.</p>}
-      <div className="proof-surface min-h-0 p-4 sm:p-8 xl:overflow-auto">
+      <PreviewViewport label="Label preview" ready={!!loaded && !drawFailed}
+        heading={<h2 id={`${id}-title`} className="text-sm font-semibold">Label preview</h2>}
+        notice={showError && <p role="status" className="shrink-0 px-5 py-3 text-sm text-destructive">The proof couldn’t render. Check the background image and try again.</p>}
+        className="min-h-0 max-h-[70dvh] p-4 sm:p-8 xl:max-h-none">
         <canvas
           ref={canvas}
           aria-hidden="true"
@@ -64,7 +64,7 @@ export function LabelPreview({ id, label, background }: { id: string; label: Lab
           width={labelCanvasWidth}
           height={240}
         />
-      </div>
+      </PreviewViewport>
       <div className="sr-only">
         <p>{proof.title}, {servings} servings per container.</p>
         <dl>
